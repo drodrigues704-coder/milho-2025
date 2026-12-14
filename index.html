@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Milho 2025 · Monitorização por satélite</title>
+  <meta name="description" content="Demonstração: fenologia, vigor e comparação regional de parcelas de milho em Portugal, a partir de imagens Sentinel-2 de 2025.">
+  <meta name="theme-color" content="#0f2a1b">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400;1,700&family=Alegreya+Sans:wght@400;500;700&family=Alegreya+Sans+SC:wght@500&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="css/app.css?v=29">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23173d27'/%3E%3Cpath d='M3 3h4v4H3zM9 3h4v4H9zM3 9h4v4H3z' fill='%23f1ead6'/%3E%3Cpath d='M9 9h4v4H9z' fill='%23d9472b'/%3E%3C/svg%3E">
+</head>
+<body>
+  <a class="saltar" href="#painel-esq">Saltar para o painel</a>
+
+  <header class="topo">
+    <div class="marca">
+      <h1>Milho 2025</h1>
+      <p class="autoria"><span class="autoria-longa">monitorização por satélite · </span>por Daniel Rodrigues ·
+        <a href="https://drodrigues704-coder.github.io/" target="_blank" rel="noopener">contacto</a> ·
+        <a href="https://github.com/drodrigues704-coder/milho-2025" target="_blank" rel="noopener">repositório no GitHub</a></p>
+    </div>
+    <div class="controlos-topo">
+      <label class="campo">
+        <span>Região</span>
+        <select id="sel-regiao" aria-label="Região"></select>
+      </label>
+      <a class="ligacao" href="metodologia.html">Metodologia e limites</a>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="painel painel-esq" id="painel-esq" tabindex="-1" aria-label="Parcela e evolução semanal">
+      <p class="a-carregar">A carregar…</p>
+    </aside>
+
+    <section class="zona-mapa" aria-label="Mapa">
+      <div id="mapa"></div>
+      <div class="controlo-tempo" id="controlo-tempo" hidden>
+        <label for="sl-semana">Semana</label>
+        <button type="button" class="passo" id="semana-ant" aria-label="Semana anterior">
+          <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <input id="sl-semana" type="range" min="0" max="29" step="1" value="0">
+        <button type="button" class="passo" id="semana-seg" aria-label="Semana seguinte">
+          <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <output id="out-semana" for="sl-semana">—</output>
+      </div>
+      <div class="estado-mapa" id="estado-mapa" role="status" aria-live="polite" hidden></div>
+      <div class="pranchas" id="pranchas" role="group" aria-label="Pranchas do ciclo: a parcela em cada fase, à mesma escala" hidden></div>
+    </section>
+
+    <aside class="painel painel-dir" id="painel-dir" aria-label="Análise"></aside>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script type="module" src="js/main.js?v=29"></script>
+</body>
+</html>

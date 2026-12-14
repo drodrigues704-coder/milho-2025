@@ -1,0 +1,393 @@
+{
+ "ano": 2025,
+ "janela": [
+  "2025-04-01",
+  "2025-11-30"
+ ],
+ "fim_dados": "2025-11-24",
+ "validacao_destino_2024": {
+  "n": 687,
+  "matriz": {
+   "silagem|silagem": 155,
+   "silagem|grão": 11,
+   "grão|silagem": 89,
+   "grão|grão": 369,
+   "indeterminado|silagem": 25,
+   "indeterminado|grão": 38
+  },
+  "silagem_precisao": 0.934,
+  "silagem_sensibilidade": 0.576,
+  "grao_precisao": 0.806,
+  "grao_sensibilidade": 0.883,
+  "silagem_base": 0.392
+ },
+ "escala_m": 20,
+ "area_min_ha": 5.0,
+ "cobertura_min": 0.6,
+ "indices": [
+  "NDRE",
+  "EVI",
+  "NDMI"
+ ],
+ "regioes": [
+  {
+   "fragilidades": {
+    "sem_eos": 9,
+    "eos_intervalo": 162,
+    "ciclo_curto": 2,
+    "score_no_maximo": 3,
+    "logistica_falhou": 0,
+    "logistica_eos_encostado": 7,
+    "metodos_divergem_7d": 245,
+    "dif_mediana_sos": 4,
+    "dif_mediana_pico": 6,
+    "dif_mediana_eos": 2
+   },
+   "destinos": {
+    "silagem": 26,
+    "grão": 329,
+    "indeterminado": 49
+   },
+   "validacao_2024": {
+    "n": 229,
+    "matriz": {
+     "silagem|silagem": 8,
+     "silagem|grão": 5,
+     "grão|silagem": 11,
+     "grão|grão": 175,
+     "indeterminado|silagem": 7,
+     "indeterminado|grão": 23
+    }
+   },
+   "chave": "leziria-do-tejo",
+   "nome": "Lezíria do Tejo",
+   "nuts3": "LEZIRIA DO TEJO",
+   "n_parcelas": 404,
+   "n_analisadas": 404,
+   "detalhe": [
+    3118394,
+    3213254,
+    4560379,
+    6239286,
+    7445645,
+    7525455,
+    7602187,
+    7855086
+   ],
+   "bbox": [
+    38.817201464828145,
+    -8.936943667047824,
+    39.456632128988495,
+    -8.26947424884732
+   ],
+   "mediana": {
+    "score": 32.85,
+    "sos_doy": 161.0,
+    "pico_doy": 203.0,
+    "eos_doy": 287.0,
+    "duracao": 126.0,
+    "pico_ndre": 0.754,
+    "ndmi_medio_ciclo": 0.27
+   }
+  },
+  {
+   "fragilidades": {
+    "sem_eos": 1,
+    "eos_intervalo": 55,
+    "ciclo_curto": 0,
+    "score_no_maximo": 0,
+    "logistica_falhou": 0,
+    "logistica_eos_encostado": 1,
+    "metodos_divergem_7d": 114,
+    "dif_mediana_sos": 3,
+    "dif_mediana_pico": 9,
+    "dif_mediana_eos": 3
+   },
+   "destinos": {
+    "silagem": 64,
+    "grão": 90,
+    "indeterminado": 16
+   },
+   "validacao_2024": {
+    "n": 121,
+    "matriz": {
+     "silagem|silagem": 47,
+     "silagem|grão": 2,
+     "grão|silagem": 19,
+     "grão|grão": 41,
+     "indeterminado|silagem": 8,
+     "indeterminado|grão": 4
+    }
+   },
+   "chave": "alentejo-central",
+   "nome": "Alentejo Central",
+   "nuts3": "ALENTEJO CENTRAL",
+   "n_parcelas": 170,
+   "n_analisadas": 170,
+   "detalhe": [
+    440047,
+    1012881,
+    5014560,
+    5370356,
+    5523312,
+    5523329,
+    5884456,
+    6372758
+   ],
+   "bbox": [
+    38.31090176346273,
+    -8.521698873202425,
+    38.98202775116897,
+    -7.37437656948767
+   ],
+   "mediana": {
+    "score": 27.75,
+    "sos_doy": 175.0,
+    "pico_doy": 245.0,
+    "eos_doy": 280.0,
+    "duracao": 112.0,
+    "pico_ndre": 0.728,
+    "ndmi_medio_ciclo": 0.248
+   }
+  },
+  {
+   "fragilidades": {
+    "sem_eos": 1,
+    "eos_intervalo": 80,
+    "ciclo_curto": 5,
+    "score_no_maximo": 1,
+    "logistica_falhou": 0,
+    "logistica_eos_encostado": 0,
+    "metodos_divergem_7d": 104,
+    "dif_mediana_sos": 4,
+    "dif_mediana_pico": 7,
+    "dif_mediana_eos": 1
+   },
+   "destinos": {
+    "silagem": 27,
+    "grão": 151,
+    "indeterminado": 15
+   },
+   "validacao_2024": {
+    "n": 102,
+    "matriz": {
+     "silagem|silagem": 10,
+     "silagem|grão": 3,
+     "grão|silagem": 4,
+     "grão|grão": 78,
+     "indeterminado|silagem": 3,
+     "indeterminado|grão": 4
+    }
+   },
+   "chave": "baixo-alentejo",
+   "nome": "Baixo Alentejo",
+   "nuts3": "BAIXO ALENTEJO",
+   "n_parcelas": 193,
+   "n_analisadas": 193,
+   "detalhe": [
+    2512028,
+    2826883,
+    3191874,
+    4011194,
+    6534654,
+    6540314,
+    6754698,
+    6763104
+   ],
+   "bbox": [
+    37.83257403423272,
+    -8.400879492829885,
+    38.324198794622916,
+    -7.394941962031517
+   ],
+   "mediana": {
+    "score": 31.3,
+    "sos_doy": 168.0,
+    "pico_doy": 203.0,
+    "eos_doy": 280.0,
+    "duracao": 119.0,
+    "pico_ndre": 0.757,
+    "ndmi_medio_ciclo": 0.275
+   }
+  },
+  {
+   "fragilidades": {
+    "sem_eos": 4,
+    "eos_intervalo": 93,
+    "ciclo_curto": 0,
+    "score_no_maximo": 2,
+    "logistica_falhou": 0,
+    "logistica_eos_encostado": 4,
+    "metodos_divergem_7d": 98,
+    "dif_mediana_sos": 3,
+    "dif_mediana_pico": 7,
+    "dif_mediana_eos": 0
+   },
+   "destinos": {
+    "silagem": 7,
+    "grão": 123,
+    "indeterminado": 17
+   },
+   "validacao_2024": {
+    "n": 93,
+    "matriz": {
+     "silagem|silagem": 4,
+     "silagem|grão": 1,
+     "grão|silagem": 6,
+     "grão|grão": 75,
+     "indeterminado|silagem": 0,
+     "indeterminado|grão": 7
+    }
+   },
+   "chave": "regiao-de-coimbra",
+   "nome": "Região de Coimbra",
+   "nuts3": "REGIÃO DE COIMBRA",
+   "n_parcelas": 147,
+   "n_analisadas": 147,
+   "detalhe": [
+    131622,
+    4967789,
+    5244413,
+    5586603,
+    5833740,
+    6772765,
+    7891701,
+    9048565
+   ],
+   "bbox": [
+    40.020119806214616,
+    -8.812561560576205,
+    40.39881788582865,
+    -8.4615322287812
+   ],
+   "mediana": {
+    "score": 38.3,
+    "sos_doy": 168.0,
+    "pico_doy": 210.0,
+    "eos_doy": 315.0,
+    "duracao": 147.0,
+    "pico_ndre": 0.753,
+    "ndmi_medio_ciclo": 0.285
+   }
+  },
+  {
+   "fragilidades": {
+    "sem_eos": 0,
+    "eos_intervalo": 8,
+    "ciclo_curto": 0,
+    "score_no_maximo": 0,
+    "logistica_falhou": 0,
+    "logistica_eos_encostado": 0,
+    "metodos_divergem_7d": 120,
+    "dif_mediana_sos": 3,
+    "dif_mediana_pico": 31,
+    "dif_mediana_eos": 3
+   },
+   "destinos": {
+    "silagem": 77,
+    "grão": 52,
+    "indeterminado": 5
+   },
+   "validacao_2024": {
+    "n": 107,
+    "matriz": {
+     "silagem|silagem": 64,
+     "silagem|grão": 0,
+     "grão|silagem": 39,
+     "grão|grão": 0,
+     "indeterminado|silagem": 4,
+     "indeterminado|grão": 0
+    }
+   },
+   "chave": "area-metropolitana-do-porto",
+   "nome": "Área Metropolitana do Porto",
+   "nuts3": "AREA METROPOLITANA DO PORTO",
+   "n_parcelas": 134,
+   "n_analisadas": 134,
+   "detalhe": [
+    2803054,
+    4182064,
+    4290221,
+    4876173,
+    4967257,
+    6837490,
+    7835466,
+    8481952
+   ],
+   "bbox": [
+    40.86559210734726,
+    -8.740671912713495,
+    41.441409243115736,
+    -8.302881862060916
+   ],
+   "mediana": {
+    "score": 30.25,
+    "sos_doy": 154.0,
+    "pico_doy": 196.0,
+    "eos_doy": 259.0,
+    "duracao": 105.0,
+    "pico_ndre": 0.764,
+    "ndmi_medio_ciclo": 0.313
+   }
+  },
+  {
+   "fragilidades": {
+    "sem_eos": 2,
+    "eos_intervalo": 3,
+    "ciclo_curto": 0,
+    "score_no_maximo": 0,
+    "logistica_falhou": 0,
+    "logistica_eos_encostado": 2,
+    "metodos_divergem_7d": 38,
+    "dif_mediana_sos": 3,
+    "dif_mediana_pico": 28,
+    "dif_mediana_eos": 3
+   },
+   "destinos": {
+    "silagem": 23,
+    "grão": 14,
+    "indeterminado": 5
+   },
+   "validacao_2024": {
+    "n": 35,
+    "matriz": {
+     "silagem|silagem": 22,
+     "silagem|grão": 0,
+     "grão|silagem": 10,
+     "grão|grão": 0,
+     "indeterminado|silagem": 3,
+     "indeterminado|grão": 0
+    }
+   },
+   "chave": "cavado",
+   "nome": "Cávado",
+   "nuts3": "CAVADO",
+   "n_parcelas": 42,
+   "n_analisadas": 42,
+   "detalhe": [
+    4223117,
+    4268245,
+    5300993,
+    5755900,
+    6345748,
+    8970874
+   ],
+   "bbox": [
+    41.419403526292776,
+    -8.782930803380621,
+    41.66337436052172,
+    -8.429141248425127
+   ],
+   "mediana": {
+    "score": 28.45,
+    "sos_doy": 154.0,
+    "pico_doy": 196.0,
+    "eos_doy": 262.5,
+    "duracao": 105.0,
+    "pico_ndre": 0.782,
+    "ndmi_medio_ciclo": 0.31
+   }
+  }
+ ],
+ "gerado": "2026-11-11"
+}
