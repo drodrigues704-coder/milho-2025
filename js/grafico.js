@@ -1,5 +1,5 @@
 // Gráfico da série temporal: parcela vs. banda regional, marcos fenológicos e cursor de semana.
-import { num, dataCurta, mesCurto } from './util.js?v=29';
+import { num, dataCurta, mesCurto } from './util.js?v=30';
 
 const Chart = window.Chart;
 Chart.defaults.font.family = '"Alegreya Sans", system-ui, sans-serif';

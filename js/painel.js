@@ -1,6 +1,6 @@
 // Painéis laterais: esquerdo (identificação + gráfico) e direito (análise).
-import { num, dataCurta, doyParaIso, esc, percentil, fimDoCiclo, duracaoCiclo, INDICES, SCORE, corClasse } from './util.js?v=29';
-import { desenharGrafico, desenharAreaFraca, moverCursor } from './grafico.js?v=29';
+import { num, dataCurta, doyParaIso, esc, percentil, fimDoCiclo, duracaoCiclo, INDICES, SCORE, corClasse } from './util.js?v=30';
+import { desenharGrafico, desenharAreaFraca, moverCursor } from './grafico.js?v=30';
 
 const esq = () => document.getElementById('painel-esq');
 const dir = () => document.getElementById('painel-dir');
@@ -130,7 +130,7 @@ function blocoAnomalias(a, modo) {
         <button type="button" data-modo="indice" aria-pressed="${modo !== 'anomalias'}">Valor do índice</button>
         <button type="button" data-modo="anomalias" aria-pressed="${modo === 'anomalias'}">Anomalia face à parcela</button>
       </div>
-      <p class="resumo-anom" title="Persistente: mais de 10% abaixo da mediana da parcela em metade ou mais das ${a.semanas} semanas do planalto. Para ver semana a semana, usa a barra por cima do mapa ou o separador 'Área fraca' do gráfico.">
+      <p class="resumo-anom" title="Persistente: mais de 10% abaixo da mediana da parcela em metade ou mais das ${a.semanas} semanas do planalto. Para ver semana a semana, use a barra por cima do mapa ou o separador 'Área fraca' do gráfico.">
         <strong>${num(fr, 1)}%</strong> da área fraca de forma persistente${causa}${extra ? `<br><span class="ext">${extra}</span>` : ''}</p>
     </div>`;
 }
@@ -210,7 +210,7 @@ export function vistaParcela(p, reg, analise, pix, estado, { aoVoltar, aoMudarIn
         ${f.limiares?.eos_desde ? '<span><i class="chave banda intervalo"></i>Fim algures aqui (sem imagens)</span>' : ''}`}
       </div>
       </div>
-      ${pix ? '<p class="nota-mapa">Escolhe a semana do mapa na barra por cima do mapa ou tocando no gráfico.</p>'
+      ${pix ? '<p class="nota-mapa">Escolha a semana na barra por cima do mapa ou toque no gráfico.</p>'
       : '<p class="nota-mapa">A grelha de píxeis semana a semana só existe nas parcelas com contorno branco.</p>'}
     </div>`;
 
@@ -258,7 +258,7 @@ export function vistaParcela(p, reg, analise, pix, estado, { aoVoltar, aoMudarIn
         <details class="como"><summary>Como se calcula</summary>
           <p>Limiares: SOS quando o SAVI passa 10% da amplitude acima do solo nu; pico no máximo do NDRE;
             início da senescência quando o NDRE cai abaixo de 85% do pico (era o EOS do notebook);
-            EOS quando o NDRE desce abaixo de 20% do que vai do chão que fica depois do pico (restolho ou solo) até ao pico, ou seja, quando o copado verde desaparece (corte, colheita ou maturação completa).
+            EOS quando o NDRE desce abaixo de 20% da distância entre o chão e o pico, ou seja, quando o copado verde desaparece (corte, colheita ou maturação completa). O chão é o valor que fica depois do pico (restolho ou solo).
             Se a última semana ainda verde ficou mais de 14 dias antes, o fim é um intervalo: não há imagens limpas entre as duas.
             Dupla logística: as mesmas frações aplicadas à curva ajustada ao NDRE.
             No gráfico, linhas cheias são limiares e tracejadas a dupla logística.</p></details>
@@ -381,7 +381,7 @@ export function mostrarPranchas(p, pix, semanas, kAtual, aoEscolher, fimDados) {
   const fim = fimDoCiclo(lim, fimDados);
   const depois = `depois de ${dataCurta(fimDados)}`;
   const ROMANOS = ['I', 'II', 'III', 'IV'];
-  el.innerHTML = `<p class="titulo-pranchas"><strong>Pranchas do ciclo</strong><span>a parcela em cada fase, à mesma escala · toca numa para ir a essa semana</span></p>` +
+  el.innerHTML = `<p class="titulo-pranchas"><strong>Pranchas do ciclo</strong><span>a parcela em cada fase, à mesma escala · toque numa para ir a essa semana</span></p>` +
     FASES.map(([chave, nome], n) => {
       const iso = lim[chave];
       const k = iso ? semanas.indexOf(iso) : -1;

@@ -1,7 +1,7 @@
 // Arranque e estado da app.
-import { lerEstado, gravarEstado, obterJSON, INDICES } from './util.js?v=29';
-import { iniciarMapa, mostrarRegiao, selecionarParcela, voltarRegiao, mostrarPixeis, mostrarAnomalias, limparPixeis, invalidar } from './mapa.js?v=29';
-import { vistaRegiao, vistaParcela, atualizarSemana, mostrarControloTempo, mostrarPranchas, ocultarPranchas, mostrarErro } from './painel.js?v=29';
+import { lerEstado, gravarEstado, obterJSON, INDICES } from './util.js?v=30';
+import { iniciarMapa, mostrarRegiao, selecionarParcela, voltarRegiao, mostrarPixeis, mostrarAnomalias, limparPixeis, invalidar } from './mapa.js?v=30';
+import { vistaRegiao, vistaParcela, atualizarSemana, mostrarControloTempo, mostrarPranchas, ocultarPranchas, mostrarErro } from './painel.js?v=30';
 
 const MAPA_IDX = new Set(Object.keys(INDICES));
 const cache = { regiao: {}, pixeis: {} };
@@ -156,7 +156,7 @@ async function arrancar() {
   try {
     meta = await obterJSON('data/regioes.json');
   } catch (e) {
-    mostrarErro(`${e.message}. Confirma que a app está a ser servida por um servidor web (não abrir o ficheiro diretamente).`, arrancar);
+    mostrarErro(`${e.message}. Confirme que a app está a ser servida por um servidor web (não abrir o ficheiro diretamente).`, arrancar);
     return;
   }
   sel.innerHTML = meta.regioes.map((r) => `<option value="${r.chave}">${r.nome}</option>`).join('');

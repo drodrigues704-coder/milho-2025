@@ -1,5 +1,5 @@
 // Mapa: parcelas da região (coloridas pelo score) e grelha de píxeis de 20 m.
-import { INDICES, SCORE, corClasse, num, dataCurta, esc } from './util.js?v=29';
+import { INDICES, SCORE, corClasse, num, dataCurta, esc } from './util.js?v=30';
 
 const L = window.L;
 let mapa, camadaParcelas, camadaPontos, camadaPixeis, legenda, aoClicar;
@@ -173,7 +173,7 @@ export function mostrarPixeis(pix, indice, semana) {
       });
       pol.bindTooltip(
         `${cfg.nome} ${v == null ? 'sem observação limpa' : num(v, 3)}<br>` +
-        `${c === 2 ? 'Pixel interior' : 'Pixel de borda (mistura com o que está à volta)'}<br>` +
+        `${c === 2 ? 'Píxel interior' : 'Píxel de borda (mistura com o que está à volta)'}<br>` +
         `Semana de ${dataCurta(pix.semanas[semana])}`, { sticky: true });
       camadaPixeis.addLayer(pol);
     }
@@ -241,7 +241,7 @@ export function mostrarAnomalias(pix, semana) {
     <div class="marcas"><span>≤ −30%</span><span>±10%</span><span>≥ +30%</span></div>
     <div class="px"><span><i class="agua"></i>Com sinal de falta de água</span></div>
     <div class="fonte">${est === 'ok'
-      ? `Semana de ${dataCurta(pix.semanas[semana])} · cada pixel face à mediana da parcela nessa semana · píxeis de borda só com contorno`
+      ? `Semana de ${dataCurta(pix.semanas[semana])} · cada píxel face à mediana da parcela nessa semana · píxeis de borda só com contorno`
       : `Sem leitura na semana de ${dataCurta(pix.semanas[semana])}: ${ESTADO_TXT[est] || est}.`}</div>`;
 }
 
@@ -262,7 +262,7 @@ function legendaIndice(indice, semanaIso) {
   const el = legenda.getContainer();
   el.innerHTML = `<strong>${cfg.nome} · ${cfg.desc}</strong>${escalaHTML(cfg.cores)}
     <div class="marcas"><span>≤ ${num(cfg.min, 2)}</span><span>${num((cfg.min + cfg.max) / 2, 2)}</span><span>≥ ${num(cfg.max, 2)}</span></div>
-    <div class="px"><span><i></i>Pixel interior</span><span><i class="borda"></i>Pixel de borda</span></div>
+    <div class="px"><span><i></i>Píxel interior</span><span><i class="borda"></i>Píxel de borda</span></div>
     <div class="fonte">Semana de ${dataCurta(semanaIso)} · mediana Sentinel-2 L2A, grelha de 20 m · adimensional</div>`;
 }
 
