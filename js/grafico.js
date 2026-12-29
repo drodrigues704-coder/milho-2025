@@ -1,5 +1,5 @@
 // Gráfico da série temporal: parcela vs. banda regional, marcos fenológicos e cursor de semana.
-import { num, dataCurta, mesCurto } from './util.js?v=30';
+import { num, dataCurta, mesCurto } from './util.js?v=31';
 
 const Chart = window.Chart;
 Chart.defaults.font.family = '"Alegreya Sans", system-ui, sans-serif';
@@ -91,13 +91,14 @@ const marcosPlugin = {
   },
 };
 
-export function desenharGrafico(canvas, { semanas, serie, banda, indice, fenologia, cursor, aoEscolherSemana }) {
+export function desenharGrafico(canvas, { semanas, serie, banda, indice, fenologia, cursor, aoEscolherSemana,
+  nomeBanda = 'Região P10–P90', nomeMediana = 'Mediana regional' }) {
   const xs = semanas.map(doy);
   const pts = (arr) => arr.map((y, k) => ({ x: xs[k], y }));
   const datasets = [
     { label: 'P10', data: pts(banda.p10), borderWidth: 0, pointRadius: 0, fill: false, spanGaps: true, borderColor: 'transparent' },
-    { label: 'Região P10–P90', data: pts(banda.p90), borderWidth: 0, pointRadius: 0, fill: '-1', backgroundColor: 'rgba(138,107,62,.26)', spanGaps: true, borderColor: 'transparent' },
-    { label: 'Mediana regional', data: pts(banda.p50), borderColor: '#8a6b3e', borderWidth: 1.5, borderDash: [5, 4], pointRadius: 0, spanGaps: true },
+    { label: nomeBanda, data: pts(banda.p90), borderWidth: 0, pointRadius: 0, fill: '-1', backgroundColor: 'rgba(138,107,62,.26)', spanGaps: true, borderColor: 'transparent' },
+    { label: nomeMediana, data: pts(banda.p50), borderColor: '#8a6b3e', borderWidth: 1.5, borderDash: [5, 4], pointRadius: 0, spanGaps: true },
     { label: 'Parcela', data: pts(serie), borderColor: '#1d2a1f', backgroundColor: '#1d2a1f', borderWidth: 2.25, pointRadius: 3, pointHoverRadius: 5, spanGaps: true },
   ];
   const curva = fenologia?.logistica?.curva;

@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400;1,700&family=Alegreya+Sans:wght@400;500;700&family=Alegreya+Sans+SC:wght@500&display=swap">
-  <link rel="stylesheet" href="css/app.css?v=30">
+  <link rel="stylesheet" href="css/app.css?v=31">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23173d27'/%3E%3Cpath d='M3 3h4v4H3zM9 3h4v4H9zM3 9h4v4H3z' fill='%23f1ead6'/%3E%3Cpath d='M9 9h4v4H9z' fill='%23d9472b'/%3E%3C/svg%3E">
   <style>
     /* Página de leitura: chão verde, o texto numa prancha creme à medida de leitura */
@@ -100,7 +100,11 @@
         Os ciclos de silagem são mais curtos, por isso têm score mais baixo. Na app, o score de uma silagem só é comparado com o das outras silagens da região. Com o grão faz-se o mesmo. A nota e o veredito do notebook têm limites fixos, pensados para o ciclo completo, por isso não se aplicam à silagem.</li>
       <li><strong>Produção:</strong> três formas de curva (linear, Michaelis-Menten, exponencial) com rendimento de referência de 14 t/ha. Nenhuma está calibrada.</li>
       <li><strong>Diagnósticos por regras</strong> do notebook (vigor, água, vigor contra água), lidos na última semana verde, a última antes do início da senescência. O notebook lia-os na semana em que o NDRE já tinha caído. Num corte em verde, o campo já está cortado nessa semana. O vigor saía "Crítico" em metade das silagens. Uniformidade: desvio-padrão do NDRE entre píxeis.</li>
-      <li><strong>Comparação regional:</strong> cada parcela é posta ao lado das outras da mesma região (banda P10–P90 por semana e percentis das métricas).
+      <li><strong>Comparação com parcelas semelhantes:</strong> cada parcela é comparada com as 30 da mesma região e do mesmo destino provável cuja área mais se aproxima da sua.
+        A proximidade mede-se pela razão entre as áreas. Assim, 20 ha fica tão perto de 10 ha como de 40 ha.
+        Uma parcela de 50 ha fica com as grandes e uma de 6 ha com as pequenas. A rega, as máquinas e as datas mudam com a dimensão.
+        Se a região tiver 30 ou menos, entram todas. Se o grupo ficar com menos de 5, a comparação passa a ser com a região inteira.
+        O grupo dá a faixa P10–P90 do gráfico e os percentis das métricas. No mapa, as parcelas do grupo têm contorno tracejado.
         Não se compara entre regiões, porque solo, clima e sistema de rega mudam demasiado.</li>
     </ul>
 

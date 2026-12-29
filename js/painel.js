@@ -1,6 +1,7 @@
 // Painéis laterais: esquerdo (identificação + gráfico) e direito (análise).
-import { num, dataCurta, doyParaIso, esc, percentil, fimDoCiclo, duracaoCiclo, INDICES, SCORE, corClasse } from './util.js?v=30';
-import { desenharGrafico, desenharAreaFraca, moverCursor } from './grafico.js?v=30';
+import { num, dataCurta, doyParaIso, esc, percentil, fimDoCiclo, duracaoCiclo, INDICES, SCORE, corClasse } from './util.js?v=31';
+import { desenharGrafico, desenharAreaFraca, moverCursor } from './grafico.js?v=31';
+import { distribuicoesGrupo, bandaGrupo } from './semelhantes.js?v=31';
 
 const esq = () => document.getElementById('painel-esq');
 const dir = () => document.getElementById('painel-dir');
@@ -157,11 +158,12 @@ function linha(rotulo, valor, detalhe = '', dica = '') {
   return `<tr${dica ? ` title="${esc(dica)}"` : ''}><th scope="row">${rotulo}</th><td title="${esc(valor ?? '')}"><strong>${esc(valor ?? '—')}</strong></td><td class="dir ext">${detalhe}</td></tr>`;
 }
 
-export function vistaParcela(p, reg, analise, pix, estado, { aoVoltar, aoMudarIndice, aoMudarSemana, aoMudarModo }) {
+// grupo: parcelas semelhantes (mesma região, mesmo destino, área mais próxima), ou null.
+export function vistaParcela(p, reg, analise, pix, estado, { aoVoltar, aoMudarIndice, aoMudarSemana, aoMudarModo, grupo = null }) {
   const m = p.metricas || {};
   const f = p.fenologia || {};
   const d = p.diagnostico || {};
-  const dist = analise.distribuicao;
+  const dist = grupo ? distribuicoesGrupo(grupo) : analise.distribuicao;
   const prod = p.producao ? Object.values(p.producao).map((x) => x.t_ha) : [];
   const temArea = Boolean(pix && p.anomalias?.serie);
   const indice = estado.i === 'AREA' && !temArea ? 'NDRE' : estado.i;
@@ -172,7 +174,7 @@ export function vistaParcela(p, reg, analise, pix, estado, { aoVoltar, aoMudarIn
     <div class="bloco">
       <button class="voltar" type="button" id="btn-voltar">Voltar a ${esc(reg.nome)}</button>
       <h2>Parcela ${p.cul_id}${p.notebook ? '<span class="etiqueta">parcela do notebook</span>' : ''}</h2>
-      <p class="sub">PAR_ID ${p.par_id} · ${esc(reg.nome)} · ${num(p.area_ha, 2)} ha</p>
+      <p class="sub">${p.par_num ? `Nº ${esc(p.par_num)}` : `PAR_ID ${p.par_id}`} · ${esc(reg.nome)} · ${num(p.area_ha, 2)} ha</p>
       <dl class="factos">
         <div><dt>Score</dt><dd>${p.ok ? num(m.score, 1) : '—'}<small> / 50</small></dd></div>
         <div><dt>Duração do ciclo</dt><dd${p.ok && m.duracao_min !== m.duracao ? ' title="O fim caiu numa lacuna de imagens: a duração fica entre estes dois valores"' : ''}>${p.ok ? duracaoCiclo(m) : '—'}<small> dias</small></dd></div>
@@ -203,8 +205,8 @@ export function vistaParcela(p, reg, analise, pix, estado, { aoVoltar, aoMudarIn
              <span><i class="chave banda" style="background:#ef8a62"></i>Sem sinal de falta de água</span>
              <span>% da parcela &gt; 10% abaixo da mediana</span>`
           : `<span><i class="chave" style="color:#1d2a1f"></i>Parcela</span>
-        <span><i class="chave banda"></i>Região P10–P90</span>
-        <span><i class="chave tracejado" style="color:#8a6b3e"></i>Mediana regional</span>
+        <span><i class="chave banda"></i>${grupo ? 'Semelhantes P10–P90' : 'Região P10–P90'}</span>
+        <span><i class="chave tracejado" style="color:#8a6b3e"></i>${grupo ? 'Mediana das semelhantes' : 'Mediana regional'}</span>
         ${indice === 'NDRE' && f.logistica ? '<span><i class="chave" style="color:#2f6b3a"></i>Dupla logística</span>' : ''}
         <span>I Início · II Pico · III Senescência · IV Fim</span>
         ${f.limiares?.eos_desde ? '<span><i class="chave banda intervalo"></i>Fim algures aqui (sem imagens)</span>' : ''}`}
@@ -237,9 +239,11 @@ export function vistaParcela(p, reg, analise, pix, estado, { aoVoltar, aoMudarIn
         <td class="dir${!dentro && dif != null && Math.abs(dif) > 7 ? ' forte' : ''}">${vDif}</td></tr>`;
     }).join('');
     // O score só se compara dentro do mesmo destino (um corte em verde encurta o ciclo).
-    const grupoScore = analise.distribuicao_destino?.score?.[p.destino?.provavel];
+    // Com grupo de semelhantes, o grupo já é do mesmo destino.
+    const grupoScore = grupo ? null : analise.distribuicao_destino?.score?.[p.destino?.provavel];
     const nomeGrupo = p.destino?.provavel === 'silagem' ? 'silagens' : 'grão';
     const fData = (v) => dataCurta(doyParaIso(v));
+    const amb = grupo ? 'entre as semelhantes' : 'na região';
     const [vaCurto, vaResto] = (d.vigor_agua || '—').split(':');
     const P = p.producao;
     const dest = p.destino || {};
@@ -265,15 +269,17 @@ export function vistaParcela(p, reg, analise, pix, estado, { aoVoltar, aoMudarIn
       </div>
 
       <div class="bloco">
-        <h3>Posição na região <span class="h-nota">barra = esta parcela</span></h3>
-        ${grupoScore
+        ${grupo
+          ? `<h3 title="${esc(`Comparada com as ${grupo.n} parcelas ${grupo.destino ? `de ${grupo.destino} ` : ''}desta região com a área mais próxima da sua, entre ${num(grupo.areaMin, 1)} e ${num(grupo.areaMax, 1)} ha. No mapa têm contorno tracejado. A barra vermelha é esta parcela.`)}">Entre semelhantes <span class="h-nota">${grupo.n} ${grupo.destino ? `de ${grupo.destino}, ` : ''}${num(grupo.areaMin, 0)}–${num(grupo.areaMax, 0)} ha</span></h3>`
+          : '<h3>Posição na região <span class="h-nota">barra = esta parcela</span></h3>'}
+        ${grupo ? tira('Score', dist.score, m.score, (v) => num(v, 1), { ambito: 'entre as semelhantes' }) : grupoScore
           ? tira(`Score · ${nomeGrupo}`, grupoScore, m.score, (v) => num(v, 1), { ambito: `entre as parcelas de ${p.destino.provavel} da região` })
           : tira('Score', dist.score, m.score, (v) => num(v, 1))}
-        ${tira('Início (SOS)', dist.sos_doy, m.sos_doy, fData, { inverso: true })}
-        ${tira('Pico', dist.pico_doy, m.pico_doy, fData, { inverso: true })}
-        ${tira('Fim (EOS)', dist.eos_doy, m.eos_doy, fData, { inverso: true })}
-        ${tira('Duração', dist.duracao, m.duracao, (v) => `${v} d`)}
-        ${tira('NDMI médio', dist.ndmi_medio_ciclo, m.ndmi_medio_ciclo, (v) => num(v, 2))}
+        ${tira('Início (SOS)', dist.sos_doy, m.sos_doy, fData, { inverso: true, ambito: amb })}
+        ${tira('Pico', dist.pico_doy, m.pico_doy, fData, { inverso: true, ambito: amb })}
+        ${tira('Fim (EOS)', dist.eos_doy, m.eos_doy, fData, { inverso: true, ambito: amb })}
+        ${tira('Duração', dist.duracao, m.duracao, (v) => `${v} d`, { ambito: amb })}
+        ${tira('NDMI médio', dist.ndmi_medio_ciclo, m.ndmi_medio_ciclo, (v) => num(v, 2), { ambito: amb })}
       </div>
 
       <div class="bloco">
@@ -321,7 +327,9 @@ export function vistaParcela(p, reg, analise, pix, estado, { aoVoltar, aoMudarIn
   desenharGrafico(document.getElementById('graf'), {
     semanas: analise.semanas,
     serie: p.serie[indice],
-    banda: analise.bandas[indice],
+    banda: grupo ? bandaGrupo(grupo, indice, ns) : analise.bandas[indice],
+    nomeBanda: grupo ? 'Semelhantes P10–P90' : undefined,
+    nomeMediana: grupo ? 'Mediana das semelhantes' : undefined,
     indice,
     fenologia: p.ok ? f : null,
     cursor: pix ? estado.s : null,

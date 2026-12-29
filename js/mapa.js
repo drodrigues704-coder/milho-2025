@@ -1,11 +1,12 @@
 // Mapa: parcelas da região (coloridas pelo score) e grelha de píxeis de 20 m.
-import { INDICES, SCORE, corClasse, num, dataCurta, esc } from './util.js?v=30';
+import { INDICES, SCORE, corClasse, num, dataCurta, esc } from './util.js?v=31';
 
 const L = window.L;
 let mapa, camadaParcelas, camadaPontos, camadaPixeis, legenda, aoClicar;
 let ligadoZoom = false;
 const renderer = L.canvas({ padding: 0.3 });
 let selecionada = null;
+let semelhantes = null;   // Set de cul_id das parcelas com que a aberta é comparada
 
 export function iniciarMapa(onClick) {
   aoClicar = onClick;
@@ -44,14 +45,16 @@ function corContorno(detalhe) {
 function estiloParcela(f) {
   const p = f.properties;
   const sel = selecionada === String(p.cul_id);
+  const sem = !sel && Boolean(semelhantes?.has(String(p.cul_id)));
   return {
     renderer,
-    color: sel ? '#d9472b' : corContorno(p.detalhe),
-    weight: sel ? 3.5 : p.detalhe ? 2.75 : 1.5,
+    color: sel ? '#d9472b' : corContorno(p.detalhe || sem),
+    weight: sel ? 3.5 : p.detalhe ? 2.75 : sem ? 2.25 : 1.5,
+    dashArray: sem ? '6 4' : null,
     opacity: 1,
     fillColor: p.ok ? corClasse(SCORE.cores, SCORE.min, SCORE.max, p.score) : '#9aa19c',
     // Com uma parcela aberta, as vizinhas recuam no preenchimento, mas o contorno fica nítido.
-    fillOpacity: sel ? (camadaPixeis ? 0 : 0.75) : selecionada ? 0.15 : 0.7,
+    fillOpacity: sel ? (camadaPixeis ? 0 : 0.75) : sem ? 0.5 : selecionada ? 0.15 : 0.7,
   };
 }
 
@@ -65,9 +68,10 @@ function textoParcela(p) {
 
 function estiloPonto(p) {
   const sel = selecionada === String(p.cul_id);
+  const sem = !sel && Boolean(semelhantes?.has(String(p.cul_id)));
   return {
-    renderer, radius: sel ? 8 : p.detalhe ? 6.5 : 4.5,
-    color: sel ? '#d9472b' : p.detalhe ? corContorno(true) : '#1b211d', weight: sel ? 3 : p.detalhe ? 2.5 : 1,
+    renderer, radius: sel ? 8 : p.detalhe || sem ? 6.5 : 4.5,
+    color: sel ? '#d9472b' : p.detalhe || sem ? corContorno(true) : '#1b211d', weight: sel ? 3 : p.detalhe || sem ? 2.5 : 1,
     fillColor: p.ok ? corClasse(SCORE.cores, SCORE.min, SCORE.max, p.score) : '#9aa19c', fillOpacity: 0.95,
   };
 }
@@ -82,6 +86,7 @@ export function mostrarRegiao(geojson, bbox, { ajustar = true } = {}) {
   if (camadaPontos) camadaPontos.remove();
   limparPixeis();
   selecionada = null;
+  semelhantes = null;
   camadaParcelas = L.geoJSON(geojson, {
     style: estiloParcela,
     onEachFeature: (f, layer) => {
@@ -120,8 +125,10 @@ function margensParcela(comPranchas) {
   return { paddingTopLeft: [leg + 24, 72], paddingBottomRight: [60, faixa + 24] };
 }
 
-export function selecionarParcela(culId, { zoom = true, comPranchas = false } = {}) {
+// ids: as parcelas semelhantes à aberta (contorno tracejado), ou null.
+export function selecionarParcela(culId, { zoom = true, comPranchas = false, ids = null } = {}) {
   selecionada = culId;
+  semelhantes = culId ? ids : null;
   if (!camadaParcelas) return;
   camadaParcelas.setStyle(estiloParcela);
   camadaPontos?.eachLayer((m) => {

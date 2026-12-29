@@ -10,7 +10,7 @@ Esta é a primeira versão da demo. Os números mostram o método e os seus limi
 
 ## O que mostra
 
-As parcelas têm 5 ha ou mais. Vêm de seis regiões NUTS III: Lezíria do Tejo, Alentejo Central, Baixo Alentejo, Região de Coimbra, Área Metropolitana do Porto e Cávado. Cada parcela só é comparada com outras da mesma região, porque o solo e o clima mudam demasiado de umas para as outras.
+As parcelas têm 5 ha ou mais. Vêm de seis regiões NUTS III: Lezíria do Tejo, Alentejo Central, Baixo Alentejo, Região de Coimbra, Área Metropolitana do Porto e Cávado. Cada parcela só é comparada com as 30 de área mais parecida. Todas são da mesma região e têm o mesmo destino provável. O solo e o clima mudam demasiado de uma região para outra. A gestão também muda com a dimensão da parcela.
 
 Para cada parcela há:
 
@@ -18,6 +18,8 @@ Para cada parcela há:
 - as datas de início, pico e fim do ciclo, calculadas por limiares e por uma dupla logística;
 - o destino provável do milho, silagem ou grão, pela forma como o ciclo termina;
 - uma estimativa de produção, ainda sem calibração.
+
+Pode procurar uma parcela pelo número que aparece no iSIP, com 13 algarismos.
 
 Em 46 parcelas o mapa mostra também os píxeis de 20 m, semana a semana. Aí vê-se onde a parcela ficou mais fraca e quando isso começou.
 

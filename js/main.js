@@ -1,7 +1,8 @@
 // Arranque e estado da app.
-import { lerEstado, gravarEstado, obterJSON, INDICES } from './util.js?v=30';
-import { iniciarMapa, mostrarRegiao, selecionarParcela, voltarRegiao, mostrarPixeis, mostrarAnomalias, limparPixeis, invalidar } from './mapa.js?v=30';
-import { vistaRegiao, vistaParcela, atualizarSemana, mostrarControloTempo, mostrarPranchas, ocultarPranchas, mostrarErro } from './painel.js?v=30';
+import { lerEstado, gravarEstado, obterJSON, INDICES, num, esc } from './util.js?v=31';
+import { iniciarMapa, mostrarRegiao, selecionarParcela, voltarRegiao, mostrarPixeis, mostrarAnomalias, limparPixeis, invalidar } from './mapa.js?v=31';
+import { grupoSemelhante } from './semelhantes.js?v=31';
+import { vistaRegiao, vistaParcela, atualizarSemana, mostrarControloTempo, mostrarPranchas, ocultarPranchas, mostrarErro } from './painel.js?v=31';
 
 const MAPA_IDX = new Set(Object.keys(INDICES));
 const cache = { regiao: {}, pixeis: {} };
@@ -9,7 +10,7 @@ let meta = null;
 // v: o que o mapa da parcela mostra — 'indice' (semana a semana) ou 'anomalias' (ciclo)
 const estado = { r: null, p: null, i: 'NDRE', s: null, v: 'indice' };
 // parcela aberta: semanas da região e grelha de píxeis (null se não houver)
-const atual = { semanas: null, pix: null };
+const atual = { semanas: null, pix: null, grupo: null };
 
 function mudarSemana(k) {
   if (!atual.semanas) return;
@@ -34,7 +35,7 @@ function ligarControloTempo() {
 }
 
 function fecharParcela() {
-  atual.semanas = null; atual.pix = null;
+  atual.semanas = null; atual.pix = null; atual.grupo = null;
   mostrarControloTempo(false);
   ocultarPranchas();
 }
@@ -115,8 +116,9 @@ async function abrirParcela(culId, { zoom = true } = {}) {
   }
   if (estado.s == null || estado.s >= analise.semanas.length) estado.s = semanaPorDefeito(p, analise.semanas);
   atual.semanas = analise.semanas; atual.pix = pix;
+  atual.grupo = grupoSemelhante(analise.parcelas, culId);
   if (!pix?.anomalias) estado.v = 'indice';
-  selecionarParcela(culId, { zoom, comPranchas: Boolean(pix && p.ok) });
+  selecionarParcela(culId, { zoom, comPranchas: Boolean(pix && p.ok), ids: atual.grupo?.ids });
   render(p, reg, analise, pix);
   mostrarControloTempo(Boolean(pix), analise.semanas, estado.s);
   mostrarPranchas(p, pix, analise.semanas, estado.s, mudarSemana, analise.fim_dados);
@@ -149,7 +151,60 @@ function render(p, reg, analise, pix) {
     },
     aoMudarSemana: mudarSemana,
     aoMudarModo: mudarModo,
+    grupo: atual.grupo,
   });
+}
+
+// ---------------- Pesquisa pelo nº da parcela ----------------
+// Aceita o nº da parcela no iSIP (13 algarismos) ou o número que a app mostra.
+let indicePesquisa = null;
+const resPesquisa = document.getElementById('res-pesquisa');
+const inPesquisa = document.getElementById('in-pesquisa');
+
+function mostrarResultado(html) {
+  resPesquisa.innerHTML = html;
+  resPesquisa.hidden = !html;
+}
+
+async function irPara([chave, culId]) {
+  mostrarResultado('');
+  estado.s = null;
+  if (chave === estado.r) { await abrirParcela(String(culId)); return; }
+  estado.p = String(culId);
+  await abrirRegiao(chave, { manterParcela: true });
+}
+
+async function procurar() {
+  const q = inPesquisa.value.replace(/\D/g, '');
+  if (!q) {
+    mostrarResultado('<p>Escreva o número da parcela como aparece no iSIP, com 13 algarismos.</p>');
+    return;
+  }
+  if (!indicePesquisa) indicePesquisa = await obterJSON('data/pesquisa.json');
+  const zonas = indicePesquisa[q];
+  if (!zonas) {
+    mostrarResultado(`<p>A parcela ${esc(q)} não está na demo.</p>
+      <p>A demo só tem parcelas de milho com 5 ha ou mais, de seis regiões.
+      <a class="ligacao" href="metodologia.html">Ver os limites</a></p>`);
+    return;
+  }
+  if (zonas.length === 1) { await irPara(zonas[0]); return; }
+  const nome = (c) => meta.regioes.find((r) => r.chave === c)?.nome || c;
+  mostrarResultado(`<p>A parcela ${esc(q)} tem ${zonas.length} zonas de milho, analisadas à parte. Escolha uma:</p>
+    <ul>${zonas.map((z, k) => `<li><button type="button" data-k="${k}">${num(z[2], 1)} ha · zona ${z[1]} · ${esc(nome(z[0]))}</button></li>`).join('')}</ul>`);
+  resPesquisa.querySelectorAll('button[data-k]').forEach((b) =>
+    b.addEventListener('click', () => irPara(zonas[Number(b.dataset.k)]).catch(falhou)));
+  resPesquisa.querySelector('button')?.focus();
+}
+
+function ligarPesquisa() {
+  document.getElementById('pesquisa').addEventListener('submit', (e) => {
+    e.preventDefault();
+    procurar().catch((err) => mostrarResultado(`<p>Não foi possível procurar: ${esc(err.message)}</p>`));
+  });
+  inPesquisa.addEventListener('input', () => { if (!inPesquisa.value) mostrarResultado(''); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !resPesquisa.hidden) { mostrarResultado(''); inPesquisa.focus(); } });
+  document.addEventListener('click', (e) => { if (!resPesquisa.hidden && !e.target.closest('#pesquisa')) mostrarResultado(''); });
 }
 
 async function arrancar() {
@@ -162,6 +217,7 @@ async function arrancar() {
   sel.innerHTML = meta.regioes.map((r) => `<option value="${r.chave}">${r.nome}</option>`).join('');
   sel.addEventListener('change', () => abrirRegiao(sel.value).catch(falhou));
   ligarControloTempo();
+  ligarPesquisa();
 
   const ini = lerEstado();
   if (ini.i && (INDICES[ini.i] || ini.i === 'AREA')) estado.i = ini.i;
