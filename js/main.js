@@ -1,8 +1,8 @@
 // Arranque e estado da app.
-import { lerEstado, gravarEstado, obterJSON, INDICES, num, esc } from './util.js?v=31';
-import { iniciarMapa, mostrarRegiao, selecionarParcela, voltarRegiao, mostrarPixeis, mostrarAnomalias, limparPixeis, invalidar } from './mapa.js?v=31';
-import { grupoSemelhante } from './semelhantes.js?v=31';
-import { vistaRegiao, vistaParcela, atualizarSemana, mostrarControloTempo, mostrarPranchas, ocultarPranchas, mostrarErro } from './painel.js?v=31';
+import { lerEstado, gravarEstado, obterJSON, INDICES, num, esc } from './util.js?v=33';
+import { iniciarMapa, mostrarRegiao, selecionarParcela, voltarRegiao, mostrarPixeis, mostrarAnomalias, limparPixeis, invalidar } from './mapa.js?v=33';
+import { grupoSemelhante } from './semelhantes.js?v=33';
+import { vistaRegiao, vistaParcela, atualizarSemana, mostrarControloTempo, mostrarPranchas, ocultarPranchas, mostrarErro } from './painel.js?v=33';
 
 const MAPA_IDX = new Set(Object.keys(INDICES));
 const cache = { regiao: {}, pixeis: {} };
@@ -80,7 +80,7 @@ async function abrirRegiao(chave, { manterParcela = false } = {}) {
   const reg = regAtual();
   const { geo, analise } = await dadosRegiao(chave);
   const comParcela = Boolean(estado.p && analise.parcelas[estado.p]);
-  mostrarRegiao(geo, reg.bbox, { ajustar: !comParcela });
+  mostrarRegiao(geo, reg.bbox);
   if (comParcela) {
     await abrirParcela(estado.p, { zoom: true });
   } else {

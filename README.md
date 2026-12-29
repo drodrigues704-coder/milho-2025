@@ -25,7 +25,7 @@ Em 46 parcelas o mapa mostra também os píxeis de 20 m, semana a semana. Aí v�
 
 ## Como foi feito
 
-Usei imagens Sentinel-2 L2A de 1 de abril a 30 de novembro de 2025, processadas no Google Earth Engine. A máscara de nuvens é aplicada píxel a píxel. Os valores são medianas semanais na grelha de 20 m. Uma semana só conta se pelo menos 60% da parcela tiver observação limpa.
+Usei imagens Sentinel-2 L2A de 1 de abril a 30 de novembro de 2025, processadas no Google Earth Engine. A máscara de nuvens é aplicada píxel a píxel. Os valores são medianas semanais na grelha de 20 m. Uma semana só conta se pelo menos 60% da parcela tiver observação limpa. As semanas em que a parcela estava debaixo de água, junto a uma albufeira ou num campo alagado, também ficam de fora.
 
 O resto do cálculo corre em Python. O site é estático, com JavaScript, Leaflet e Chart.js. O código de processamento não está neste repositório, mas a [página de metodologia](https://drodrigues704-coder.github.io/milho-2025/metodologia.html) explica cada regra e cada limiar.
 
@@ -44,7 +44,7 @@ Quando a aplicação diz silagem, acerta em 93% dos casos. Quando diz grão, ace
 ## Limites conhecidos
 
 - No Norte a regra falha mais. Em 142 parcelas declaradas como silagem, o satélite chamou grão a 49. A explicação mais provável é o corte feito ao longo de várias semanas.
-- Em 401 parcelas o fim do ciclo cai numa altura sem imagens limpas. A aplicação mostra um intervalo em vez de uma data.
+- Em 399 parcelas o fim do ciclo cai numa altura sem imagens limpas. A aplicação mostra um intervalo em vez de uma data.
 - A produção não foi comparada com colheitas reais.
 - Não há dados de campo de 2025 para validar as datas do ciclo.
 
@@ -65,5 +65,6 @@ Tenho ainda um [estudo de uma só parcela de milho](https://github.com/drodrigue
 - Imagens: Copernicus Sentinel-2, 2025, processadas no Google Earth Engine.
 - Parcelas e finalidades declaradas: IFAP, campanhas de 2023 a 2025.
 - Mapa base: Esri.
+- Referências bibliográficas: no fim da [página de metodologia](https://drodrigues704-coder.github.io/milho-2025/metodologia.html#referencias).
 
 Demonstração sem fins comerciais. Não é dada licença para reproduzir ou explorar comercialmente a metodologia. Os dados de terceiros seguem as condições das respetivas fontes.

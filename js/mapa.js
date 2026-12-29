@@ -1,5 +1,5 @@
 // Mapa: parcelas da região (coloridas pelo score) e grelha de píxeis de 20 m.
-import { INDICES, SCORE, corClasse, num, dataCurta, esc } from './util.js?v=31';
+import { INDICES, SCORE, corClasse, num, dataCurta, esc } from './util.js?v=33';
 
 const L = window.L;
 let mapa, camadaParcelas, camadaPontos, camadaPixeis, legenda, aoClicar;
@@ -10,7 +10,8 @@ let semelhantes = null;   // Set de cul_id das parcelas com que a aberta é comp
 
 export function iniciarMapa(onClick) {
   aoClicar = onClick;
-  mapa = L.map('mapa', { zoomControl: true, preferCanvas: true, minZoom: 6, maxZoom: 18 }).setView([39.3, -8.2], 7);
+  // maxBoundsViscosity 1: o mapa não se deixa arrastar para fora da região aberta.
+  mapa = L.map('mapa', { zoomControl: true, preferCanvas: true, minZoom: 6, maxZoom: 18, maxBoundsViscosity: 1 }).setView([39.3, -8.2], 7);
   const satelite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
     maxZoom: 18, attribution: 'Imagem: Esri, Maxar, Earthstar Geographics',
   });
@@ -26,8 +27,10 @@ export function iniciarMapa(onClick) {
     fundoClaro = e.layer === claro;
     camadaParcelas?.setStyle(estiloParcela);
     camadaPontos?.eachLayer((m) => m.setStyle(estiloPonto(m.feature.properties)));
+    if (!camadaPixeis) legendaScore();
   });
   L.control.scale({ imperial: false, position: 'bottomright' }).addTo(mapa);
+  mapa.on('resize', ajustarZoomMinimo);
   mapa.attributionControl.addAttribution('Parcelas: IFAP 2025 · Índices: Copernicus Sentinel-2');
   legenda = L.control({ position: 'bottomleft' });
   legenda.onAdd = () => L.DomUtil.create('div', 'legenda-mapa');
@@ -37,9 +40,11 @@ export function iniciarMapa(onClick) {
 
 // Contornos com contraste para o mapa de fundo: claros sobre o satélite, escuros sobre o mapa claro.
 let fundoClaro = false;
+// As parcelas com mapa de píxeis destacam-se das outras: contorno grosso e claro
+// sobre o satélite (escuro sobre o mapa claro); as outras ficam com um filete fino.
 function corContorno(detalhe) {
-  if (fundoClaro) return detalhe ? '#0b1f14' : '#2c3a31';
-  return detalhe ? '#ffffff' : 'rgba(255,255,255,.85)';
+  if (fundoClaro) return detalhe ? '#0b1f14' : '#8f978f';
+  return detalhe ? '#ffffff' : 'rgba(15,42,27,.8)';
 }
 
 function estiloParcela(f) {
@@ -49,7 +54,7 @@ function estiloParcela(f) {
   return {
     renderer,
     color: sel ? '#d9472b' : corContorno(p.detalhe || sem),
-    weight: sel ? 3.5 : p.detalhe ? 2.75 : sem ? 2.25 : 1.5,
+    weight: sel ? 3.5 : p.detalhe ? 3 : sem ? 2.25 : 1,
     dashArray: sem ? '6 4' : null,
     opacity: 1,
     fillColor: p.ok ? corClasse(SCORE.cores, SCORE.min, SCORE.max, p.score) : '#9aa19c',
@@ -72,6 +77,7 @@ function estiloPonto(p) {
   return {
     renderer, radius: sel ? 8 : p.detalhe || sem ? 6.5 : 4.5,
     color: sel ? '#d9472b' : p.detalhe || sem ? corContorno(true) : '#1b211d', weight: sel ? 3 : p.detalhe || sem ? 2.5 : 1,
+    dashArray: sem ? '3 2.5' : null,
     fillColor: p.ok ? corClasse(SCORE.cores, SCORE.min, SCORE.max, p.score) : '#9aa19c', fillOpacity: 0.95,
   };
 }
@@ -81,7 +87,27 @@ function atualizarPontos() {
   if (mapa.getZoom() < ZOOM_PONTOS) camadaPontos.addTo(mapa); else camadaPontos.remove();
 }
 
-export function mostrarRegiao(geojson, bbox, { ajustar = true } = {}) {
+// ---------- mapa preso à região ----------
+// O mapa só mostra a região aberta, com uma margem: não se arrasta nem se afasta para fora dela.
+let limitesRegiao = null, caixaRegiao = null;
+function soltarRegiao() {
+  limitesRegiao = null; caixaRegiao = null;
+  mapa.setMaxBounds(null);
+  mapa.setMinZoom(6);
+}
+function prenderRegiao(bbox) {
+  caixaRegiao = L.latLngBounds([[bbox[0], bbox[1]], [bbox[2], bbox[3]]]);
+  limitesRegiao = caixaRegiao.pad(0.15);
+  ajustarZoomMinimo();
+  mapa.setMaxBounds(limitesRegiao);
+}
+// O zoom mínimo é o que mostra a região inteira; muda quando a janela muda de tamanho.
+function ajustarZoomMinimo() {
+  if (caixaRegiao) mapa.setMinZoom(Math.max(6, mapa.getBoundsZoom(caixaRegiao, false, L.point(40, 40))));
+}
+
+export function mostrarRegiao(geojson, bbox) {
+  soltarRegiao();
   if (camadaParcelas) camadaParcelas.remove();
   if (camadaPontos) camadaPontos.remove();
   limparPixeis();
@@ -105,7 +131,10 @@ export function mostrarRegiao(geojson, bbox, { ajustar = true } = {}) {
     camadaPontos.addLayer(m);
   });
   if (!ligadoZoom) { mapa.on('zoomend', atualizarPontos); ligadoZoom = true; }
-  if (ajustar) mapa.fitBounds([[bbox[0], bbox[1]], [bbox[2], bbox[3]]], { padding: [20, 20], animate: false });
+  // Enquadra sempre a região antes de a prender, sem animação. Se o mapa estivesse fora dela,
+  // o Leaflet animava a entrada e essa animação desfazia o salto seguinte para uma parcela.
+  mapa.fitBounds([[bbox[0], bbox[1]], [bbox[2], bbox[3]]], { padding: [20, 20], animate: false });
+  prenderRegiao(bbox);
   atualizarPontos();
   legendaScore();
 }
@@ -130,6 +159,7 @@ export function selecionarParcela(culId, { zoom = true, comPranchas = false, ids
   selecionada = culId;
   semelhantes = culId ? ids : null;
   if (!camadaParcelas) return;
+  legendaScore();
   camadaParcelas.setStyle(estiloParcela);
   camadaPontos?.eachLayer((m) => {
     m.setStyle(estiloPonto(m.feature.properties));
@@ -257,11 +287,30 @@ function escalaHTML(cores) {
   return `<div class="escala">${cores.map((c) => `<span style="background:${c}"></span>`).join('')}</div>`;
 }
 
+// Amostra de uma parcela como aparece no mapa: preenchimento e contorno sobre o fundo atual.
+function amostra({ cor, peso, tracejado = false, preench = corClasse(SCORE.cores, SCORE.min, SCORE.max, 32) }) {
+  const fundo = fundoClaro ? '#e2e2de' : '#3d4b36';
+  return `<svg class="amostra" width="28" height="16" viewBox="0 0 28 16" aria-hidden="true">
+    <rect width="28" height="16" fill="${fundo}"/>
+    <rect x="5" y="3.5" width="18" height="9" fill="${preench}" fill-opacity=".75" stroke="${cor}" stroke-width="${peso}"${tracejado ? ' stroke-dasharray="4 2.5"' : ''}/></svg>`;
+}
+
 function legendaScore() {
   const el = legenda.getContainer();
+  const linhas = [];
+  if (selecionada) {
+    linhas.push([amostra({ cor: '#d9472b', peso: 3 }), 'Parcela aberta']);
+    if (semelhantes) linhas.push([amostra({ cor: corContorno(true), peso: 2, tracejado: true }), 'Semelhantes, com que é comparada']);
+  }
+  // Com uma parcela aberta, no telemóvel só ficam as duas primeiras linhas: o mapa é baixo.
+  const geral = selecionada ? ' class="geral"' : '';
+  linhas.push([amostra({ cor: corContorno(true), peso: 3 }), 'Com mapa de píxeis semana a semana', geral]);
+  linhas.push([amostra({ cor: corContorno(false), peso: 1 }), 'Só com a média da parcela', geral]);
+  linhas.push([amostra({ cor: corContorno(false), peso: 1, preench: '#9aa19c' }), 'Sem análise (dados insuficientes)', geral]);
   el.innerHTML = `<strong>Score fenológico (0–50)</strong>${escalaHTML(SCORE.cores)}
     <div class="marcas"><span>0</span><span>25</span><span>50</span></div>
-    <div class="fonte">Área sob a curva NDRE, ${esc('SOS → EOS')} · cinzento: sem análise<br>Contorno branco: parcela com mapa de píxeis</div>`;
+    <div class="fonte">Área sob a curva NDRE, ${esc('SOS → EOS')}</div>
+    <ul class="contornos">${linhas.map(([a, t, c = '']) => `<li${c}>${a}<span>${t}</span></li>`).join('')}</ul>`;
 }
 
 function legendaIndice(indice, semanaIso) {

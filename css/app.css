@@ -384,6 +384,11 @@ td.forte { font-weight: 800; color: var(--tinta); text-decoration: underline; te
 .legenda-mapa .px i { width: 10px; height: 10px; display: inline-block; background: #41ab5d; }
 .legenda-mapa .px i.borda { opacity: .35; outline: 1px dashed #333; outline-offset: -1px; }
 .legenda-mapa .px i.agua { background: #f4a582; outline: 2px solid #000; outline-offset: -2px; }
+.como-usar { margin: 8px 0 12px; font-size: var(--t-s); line-height: 1.45; }
+.legenda-mapa .contornos { list-style: none; margin: 7px 0 0; padding: 6px 0 0; border-top: 1px solid var(--sepia-claro); display: grid; gap: 3px; }
+.legenda-mapa .contornos li { display: flex; align-items: center; gap: 7px; }
+.legenda-mapa .amostra { flex: none; border-radius: 2px; }
+@media (max-width: 600px) { .legenda-mapa .contornos li.geral { display: none; } }
 .leaflet-tooltip {
   font-family: var(--sans); font-size: var(--t-xs); font-variant-numeric: tabular-nums;
   background: var(--prancha); color: var(--tinta); border: 1px solid var(--sepia); box-shadow: 0 2px 6px rgba(0,0,0,.25);

@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400;1,700&family=Alegreya+Sans:wght@400;500;700&family=Alegreya+Sans+SC:wght@500&display=swap">
-  <link rel="stylesheet" href="css/app.css?v=31">
+  <link rel="stylesheet" href="css/app.css?v=33">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23173d27'/%3E%3Cpath d='M3 3h4v4H3zM9 3h4v4H9zM3 9h4v4H3z' fill='%23f1ead6'/%3E%3Cpath d='M9 9h4v4H9z' fill='%23d9472b'/%3E%3C/svg%3E">
   <style>
     /* Página de leitura: chão verde, o texto numa prancha creme à medida de leitura */
@@ -32,6 +32,9 @@
     .leitura strong { color: var(--caule); }
     .leitura a { color: var(--caule); text-decoration-color: var(--sepia); text-underline-offset: 3px; }
     .rolo { overflow-x: auto; }
+    .refs { padding-left: 0; list-style: none; font-size: var(--t-s); line-height: 1.5; }
+    .refs li { padding-left: 2em; text-indent: -2em; }
+    .refs a { overflow-wrap: anywhere; }
     code { font-size: 0.9em; background: var(--prancha-2); padding: 1px 4px; border-radius: 3px; }
     @media (max-width: 760px) { .leitura { margin: 0; border: 0; border-radius: 0; padding: 24px 16px 48px; } }
   </style>
@@ -55,19 +58,21 @@
       <li><strong>Imagens:</strong> Sentinel-2 L2A harmonizado (Copernicus), de 1 de abril a 30 de novembro de 2025 (as 34 semanas completas acabam a 24 de novembro).
         Máscara de nuvens píxel a píxel: probabilidade de nuvem abaixo de 30% e classes SCL 4 a 6.</li>
       <li><strong>Agregação:</strong> mediana semanal, reduzida na grelha nativa de 20 m do Sentinel-2 (UTM 29N).
-        Uma semana só conta para uma parcela se pelo menos 60% dos píxeis tiverem observação limpa.</li>
+        Uma semana só conta para uma parcela se pelo menos 60% dos píxeis tiverem observação limpa.
+        Uma semana em que o NDRE médio da parcela é negativo também fica de fora. É água, de uma albufeira que subiu ou de um campo alagado. Aconteceu em 7 parcelas.
+        Sem esta regra, o NDRE da água (cerca de −0,4) passava a ser o chão da parcela e o score batia no máximo.</li>
       <li><strong>Índices mostrados, um por função:</strong>
-        <strong>NDRE</strong> (red-edge, B8A/B5), para o vigor e a clorofila. Continua a responder quando o copado já fechou. No milho, é o índice usado para avaliar o azoto a meio do ciclo. Aqui é a base da fenologia e do score.
-        <strong>EVI</strong>, biomassa do copado, sem a saturação do NDVI.
-        <strong>NDMI</strong> (B8A/B11, o SWIR de 1610 nm), água na planta.
-        O <strong>SAVI</strong> é calculado mas só serve para detetar a emergência sobre solo lavrado.</li>
-      <li><strong>Índices que saíram do ecrã:</strong> o NDVI satura no milho. Em 84% das parcelas o pico é de 0,85 ou mais. Entre parcelas, esse pico varia só 5,2%, contra 11,3% no EVI. O RECI usa as mesmas bandas do NDRE. Ordena as parcelas quase da mesma forma (correlação de Spearman de 0,98 entre os picos), por isso não acrescenta informação.</li>
+        <strong>NDRE</strong> (Gitelson e Merzlyak, 1994), com o red-edge (B8A/B5), para o vigor e a clorofila. Continua a responder quando o copado já fechou. No milho, é o índice usado para avaliar o azoto a meio do ciclo. Aqui é a base da fenologia e do score.
+        <strong>EVI</strong> (Huete et al., 2002), biomassa do copado, sem a saturação do NDVI.
+        <strong>NDMI</strong> (Wilson e Sader, 2002), com B8A/B11, o SWIR de 1610 nm, para a água na planta.
+        O <strong>SAVI</strong> (Huete, 1988) é calculado mas só serve para detetar a emergência sobre solo lavrado.</li>
+      <li><strong>Índices que saíram do ecrã:</strong> o NDVI (Rouse et al., 1974) satura no milho. Em 84% das parcelas o pico é de 0,85 ou mais. Entre parcelas, esse pico varia só 5,2%, contra 11,3% no EVI. O RECI (Gitelson et al., 2005) usa as mesmas bandas do NDRE. Ordena as parcelas quase da mesma forma (correlação de Spearman de 0,98 entre os picos), por isso não acrescenta informação.</li>
       <li><strong>Finalidade declarada:</strong> as tabelas de culturas do IFAP de 2023 e 2024 têm a finalidade do milho (grão, forragem, silagem).
         Os dados de 2025 não têm esse campo. Como o identificador da cultura (CUL_ID) se mantém entre anos, a validação usa a finalidade de 2024.</li>
     </ul>
 
     <h2>Os marcos do ciclo</h2>
-    <p>Todos os limiares são relativos à própria parcela. A <em>base</em> é o valor sobre solo nu (o mínimo do SAVI antes do pico, normalmente na sementeira). A <em>amplitude</em> é a distância da base ao pico.</p>
+    <p>Todos os limiares são relativos à própria parcela. A <em>base</em> é o valor sobre solo nu (o mínimo do SAVI antes do pico, normalmente na sementeira). A <em>amplitude</em> é a distância da base ao pico. É o mesmo princípio do TIMESAT (Jönsson e Eklundh, 2004), com limiares em fração da amplitude da própria curva.</p>
     <ol>
       <li><strong>Início (SOS):</strong> primeira semana em que o SAVI passa 10% da amplitude acima do solo nu.
         No notebook era SAVI ≥ 0,28, um valor fixo que só é atingido com o copado já desenvolvido. Por isso o SOS saía, em mediana, uma semana mais tarde. No Alentejo Central eram duas. Esta comparação foi feita nas quatro regiões iniciais.</li>
@@ -98,7 +103,7 @@
       <li><strong>Score fenológico (0–50):</strong> área sob o NDRE <em>acima do solo nu</em> entre SOS e EOS, dividida por 80 (≈ percentil 99 das parcelas de 2025) e penalizada pela instabilidade, como no notebook.
         O notebook dividia a área bruta por 60. Com o ciclo completo, 80% das parcelas batiam no máximo.
         Os ciclos de silagem são mais curtos, por isso têm score mais baixo. Na app, o score de uma silagem só é comparado com o das outras silagens da região. Com o grão faz-se o mesmo. A nota e o veredito do notebook têm limites fixos, pensados para o ciclo completo, por isso não se aplicam à silagem.</li>
-      <li><strong>Produção:</strong> três formas de curva (linear, Michaelis-Menten, exponencial) com rendimento de referência de 14 t/ha. Nenhuma está calibrada.</li>
+      <li><strong>Produção:</strong> três formas de curva (linear, Michaelis-Menten, exponencial) com rendimento de referência de 14 t/ha. A forma exponencial é a que Teal et al. (2006) usaram para ligar o NDVI ao rendimento do milho. Nenhuma está calibrada.</li>
       <li><strong>Diagnósticos por regras</strong> do notebook (vigor, água, vigor contra água), lidos na última semana verde, a última antes do início da senescência. O notebook lia-os na semana em que o NDRE já tinha caído. Num corte em verde, o campo já está cortado nessa semana. O vigor saía "Crítico" em metade das silagens. Uniformidade: desvio-padrão do NDRE entre píxeis.</li>
       <li><strong>Comparação com parcelas semelhantes:</strong> cada parcela é comparada com as 30 da mesma região e do mesmo destino provável cuja área mais se aproxima da sua.
         A proximidade mede-se pela razão entre as áreas. Assim, 20 ha fica tão perto de 10 ha como de 40 ha.
@@ -109,7 +114,7 @@
     </ul>
 
     <h2>Anomalias dentro da parcela</h2>
-    <p>Só nas parcelas com grelha de píxeis (contorno branco no mapa), e só nos píxeis interiores: os de borda misturam a parcela com o que está à volta.</p>
+    <p>Só nas parcelas com grelha de píxeis (contorno grosso no mapa), e só nos píxeis interiores: os de borda misturam a parcela com o que está à volta.</p>
     <ul>
       <li><strong>Anomalia semana a semana:</strong> em cada semana do ciclo ativo (SOS → EOS), cada píxel é comparado com a mediana da parcela <em>nessa mesma semana</em>.
         A referência é sempre a própria parcela, nunca outras parcelas nem a região. Assim, a anomalia não se confunde com o crescimento nem com a data. No mapa, a barra de semanas mostra quando cada zona fica abaixo ou acima. No gráfico, o separador "Área fraca" mostra a percentagem da parcela mais de 10% abaixo, semana a semana.</li>
@@ -119,7 +124,7 @@
       <li><strong>Causa provável das zonas fracas:</strong> o NDMI desce sempre que há menos copado. Compará-lo diretamente com a parcela marcaria "água" em quase tudo. No primeiro teste foi o que aconteceu, em 90–100% dos píxeis fracos. Por isso ajusta-se a relação NDMI~NDRE entre os píxeis da parcela, semana a semana. Só conta como água quando o NDMI fica abaixo do esperado para aquele vigor (contorno preto no mapa). O resto é "menos copado sem défice de água". Pode vir da nutrição, do solo, da densidade de sementeira ou de pragas. O satélite não distingue estas causas.</li>
       <li><strong>Saíram do notebook:</strong> as "zonas críticas" pelo percentil 20, que marcam sempre 20% da parcela por construção, mesmo que seja uniforme;
         e a anomalia contra a média das semanas anteriores, que em fase de crescimento é quase sempre positiva só porque a planta cresceu.</li>
-      <li><strong>Nas 46 parcelas com grelha:</strong> as zonas fracas formam manchas (autocorrelação espacial de Moran mediana 0,68, medida nas 32 parcelas iniciais; parte deste valor vem do próprio sensor, que torna vizinhos parecidos).
+      <li><strong>Nas 46 parcelas com grelha:</strong> as zonas fracas formam manchas. Nas 32 parcelas iniciais, o I de Moran (Moran, 1950) mediano é 0,68. Parte deste valor vem do próprio sensor, que torna vizinhos parecidos.
         Em 18 das 46, 5% ou mais da área é fraca persistente; no Alentejo Central chega a 13–18% em seis das oito parcelas.</li>
     </ul>
 
@@ -135,6 +140,7 @@
       <li>Anomalias dentro da parcela por comparação com a mediana da mesma semana, com persistência, atraso e causa provável, em vez das zonas críticas pelo percentil 20.</li>
       <li>Redução na grelha de 20 m do Sentinel-2 em vez de uma grelha implícita em graus: a contagem de píxeis passa a ser a real.</li>
       <li>Semanas com menos de 60% da parcela limpa são descartadas (o notebook aceitava qualquer cobertura).</li>
+      <li>Semanas com água na parcela (NDRE médio negativo) são descartadas. O notebook usava-as como se fossem solo nu.</li>
       <li>A dupla logística é ajustada só ao troço do ciclo principal, para não misturar culturas de inverno nem ervas pós-colheita.</li>
     </ul>
 
@@ -147,7 +153,7 @@
       </table>
     </div>
     <ul>
-      <li><strong>Lacunas de imagens no outono.</strong> No fim de outubro e início de novembro há três a quatro semanas seguidas sem imagens limpas (na Lezíria, de 21 de outubro a 11 de novembro; no Norte, até 4 de novembro). Em 401 das 1 090 parcelas (37%) o fim só é visto depois de uma lacuna. Nesses casos a app mostra um intervalo, sem uma data única. Quando a última imagem antes da lacuna ainda era verde, o destino fica indeterminado.</li>
+      <li><strong>Lacunas de imagens no outono.</strong> No fim de outubro e início de novembro há três a quatro semanas seguidas sem imagens limpas (na Lezíria, de 21 de outubro a 11 de novembro; no Norte, até 4 de novembro). Em 399 das 1 090 parcelas (37%) o fim só é visto depois de uma lacuna. Nesses casos a app mostra um intervalo, sem uma data única. Quando a última imagem antes da lacuna ainda era verde, o destino fica indeterminado.</li>
       <li><strong>Quatro em cada dez silagens declaradas não são apanhadas</strong> como corte em verde: cortes com a planta já a amarelar, restos de cultura que mantêm o NDRE acima do limiar, ou finalidade diferente da de 2024.</li>
       <li><strong>A produção não está calibrada.</strong> As três curvas dão intervalos largos. Com rendimentos reais de algumas parcelas (ensaios, explorações parceiras) dava para ajustar os parâmetros e escolher a forma da curva. O melhor seria separar silagem de grão.</li>
       <li><strong>A máscara aceita a classe SCL 6 (água).</strong> Foi mantida do notebook; para milho regado por pivô é aceitável, mas deve ser revista.</li>
@@ -157,9 +163,33 @@
     </ul>
 
     <h2>Fontes e uso</h2>
-    <p>Imagens: Copernicus Sentinel-2, processadas no Google Earth Engine. Parcelas e finalidades: IFAP, campanhas 2023–2025. Mapa base: Esri (World Imagery e Light Gray Canvas).
-      Demonstração para avaliação de competências; sem licença de uso, reprodução ou exploração comercial da metodologia.</p>
+    <ul>
+      <li><strong>Imagens:</strong> Copernicus Sentinel-2 L2A harmonizado (Drusch et al., 2012), coleção COPERNICUS/S2_SR_HARMONIZED, processada no Google Earth Engine (Gorelick et al., 2017).</li>
+      <li><strong>Nuvens:</strong> probabilidade de nuvem do s2cloudless, coleção COPERNICUS/S2_CLOUD_PROBABILITY, e classificação de cena (SCL) do Sen2Cor (Main-Knorn et al., 2017).</li>
+      <li><strong>Parcelas e finalidades:</strong> IFAP, campanhas 2023–2025.</li>
+      <li><strong>Mapa base:</strong> Esri (World Imagery e Light Gray Canvas).</li>
+      <li><strong>Software:</strong> Python para o cálculo; Leaflet e Chart.js no site.</li>
+    </ul>
+    <p>Demonstração para avaliação de competências; sem licença de uso, reprodução ou exploração comercial da metodologia.</p>
     <p class="texto" id="gerado"></p>
+
+    <h2 id="referencias">Referências</h2>
+    <p class="texto">As regras do destino provável, do score, das parcelas semelhantes e das anomalias foram feitas para esta demo. Não vêm de nenhuma publicação.</p>
+    <ul class="refs">
+      <li>Drusch, M., Del Bello, U., Carlier, S., Colin, O., Fernandez, V., Gascon, F., Hoersch, B., Isola, C., Laberinti, P., Martimort, P., Meygret, A., Spoto, F., Sy, O., Marchese, F. e Bargellini, P. (2012). Sentinel-2: ESA's Optical High-Resolution Mission for GMES Operational Services. <em>Remote Sensing of Environment</em>, 120, 25–36. <a href="https://doi.org/10.1016/j.rse.2011.11.026">doi:10.1016/j.rse.2011.11.026</a></li>
+      <li>Gitelson, A. e Merzlyak, M. N. (1994). Spectral reflectance changes associated with autumn senescence of <em>Aesculus hippocastanum</em> L. and <em>Acer platanoides</em> L. leaves. Spectral features and relation to chlorophyll estimation. <em>Journal of Plant Physiology</em>, 143(3), 286–292. <a href="https://doi.org/10.1016/S0176-1617(11)81633-0">doi:10.1016/S0176-1617(11)81633-0</a></li>
+      <li>Gitelson, A. A., Viña, A., Ciganda, V., Rundquist, D. C. e Arkebauer, T. J. (2005). Remote estimation of canopy chlorophyll content in crops. <em>Geophysical Research Letters</em>, 32(8), L08403. <a href="https://doi.org/10.1029/2005GL022688">doi:10.1029/2005GL022688</a></li>
+      <li>Gorelick, N., Hancher, M., Dixon, M., Ilyushchenko, S., Thau, D. e Moore, R. (2017). Google Earth Engine: Planetary-scale geospatial analysis for everyone. <em>Remote Sensing of Environment</em>, 202, 18–27. <a href="https://doi.org/10.1016/j.rse.2017.06.031">doi:10.1016/j.rse.2017.06.031</a></li>
+      <li>Huete, A. R. (1988). A soil-adjusted vegetation index (SAVI). <em>Remote Sensing of Environment</em>, 25(3), 295–309. <a href="https://doi.org/10.1016/0034-4257(88)90106-X">doi:10.1016/0034-4257(88)90106-X</a></li>
+      <li>Huete, A., Didan, K., Miura, T., Rodriguez, E. P., Gao, X. e Ferreira, L. G. (2002). Overview of the radiometric and biophysical performance of the MODIS vegetation indices. <em>Remote Sensing of Environment</em>, 83(1–2), 195–213. <a href="https://doi.org/10.1016/S0034-4257(02)00096-2">doi:10.1016/S0034-4257(02)00096-2</a></li>
+      <li>Jönsson, P. e Eklundh, L. (2004). TIMESAT, a program for analyzing time-series of satellite sensor data. <em>Computers &amp; Geosciences</em>, 30(8), 833–845. <a href="https://doi.org/10.1016/j.cageo.2004.05.006">doi:10.1016/j.cageo.2004.05.006</a></li>
+      <li>Main-Knorn, M., Pflug, B., Louis, J., Debaecker, V., Müller-Wilm, U. e Gascon, F. (2017). Sen2Cor for Sentinel-2. <em>Image and Signal Processing for Remote Sensing XXIII</em>, Proceedings of SPIE. <a href="https://doi.org/10.1117/12.2278218">doi:10.1117/12.2278218</a></li>
+      <li>Moran, P. A. P. (1950). Notes on continuous stochastic phenomena. <em>Biometrika</em>, 37(1–2), 17–23. <a href="https://doi.org/10.1093/biomet/37.1-2.17">doi:10.1093/biomet/37.1-2.17</a></li>
+      <li>Rouse, J. W., Haas, R. H., Schell, J. A. e Deering, D. W. (1974). Monitoring vegetation systems in the Great Plains with ERTS. <em>Third Earth Resources Technology Satellite-1 Symposium</em>, NASA SP-351, vol. 1, 309–317.</li>
+      <li>Teal, R. K., Tubana, B., Girma, K., Freeman, K. W., Arnall, D. B., Walsh, O. e Raun, W. R. (2006). In-season prediction of corn grain yield potential using normalized difference vegetation index. <em>Agronomy Journal</em>, 98(6), 1488–1494. <a href="https://doi.org/10.2134/agronj2006.0103">doi:10.2134/agronj2006.0103</a></li>
+      <li>Wilson, E. H. e Sader, S. A. (2002). Detection of forest harvest type using multiple dates of Landsat TM imagery. <em>Remote Sensing of Environment</em>, 80(3), 385–396. <a href="https://doi.org/10.1016/S0034-4257(01)00318-2">doi:10.1016/S0034-4257(01)00318-2</a></li>
+      <li>Zhang, X., Friedl, M. A., Schaaf, C. B., Strahler, A. H., Hodges, J. C. F., Gao, F., Reed, B. C. e Huete, A. (2003). Monitoring vegetation phenology using MODIS. <em>Remote Sensing of Environment</em>, 84(3), 471–475. <a href="https://doi.org/10.1016/S0034-4257(02)00135-9">doi:10.1016/S0034-4257(02)00135-9</a></li>
+    </ul>
 
     <h2>Contacto</h2>
     <p>Se tiver dúvidas, críticas ao método ou dados de produção para o calibrar, escreva-me. Os meus contactos estão na <a href="https://drodrigues704-coder.github.io/" target="_blank" rel="noopener">página pessoal</a>.

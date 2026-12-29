@@ -1,7 +1,7 @@
 // Painéis laterais: esquerdo (identificação + gráfico) e direito (análise).
-import { num, dataCurta, doyParaIso, esc, percentil, fimDoCiclo, duracaoCiclo, INDICES, SCORE, corClasse } from './util.js?v=31';
-import { desenharGrafico, desenharAreaFraca, moverCursor } from './grafico.js?v=31';
-import { distribuicoesGrupo, bandaGrupo } from './semelhantes.js?v=31';
+import { num, dataCurta, doyParaIso, esc, percentil, fimDoCiclo, duracaoCiclo, INDICES, SCORE, corClasse } from './util.js?v=33';
+import { desenharGrafico, desenharAreaFraca, moverCursor } from './grafico.js?v=33';
+import { distribuicoesGrupo, bandaGrupo } from './semelhantes.js?v=33';
 
 const esq = () => document.getElementById('painel-esq');
 const dir = () => document.getElementById('painel-dir');
@@ -48,6 +48,7 @@ export function vistaRegiao(reg, analise, { aoAbrirParcela }) {
     <div class="bloco">
       <h2>${esc(reg.nome)}</h2>
       <p class="sub">${reg.n_parcelas} parcelas de milho com 5 ha ou mais · IFAP 2025</p>
+      <p class="como-usar">Clique numa parcela do mapa para ver a sua análise. Também a pode procurar pelo número do iSIP, lá em cima.</p>
       <dl class="factos">
         <div><dt>Com análise</dt><dd>${reg.n_analisadas}<small> / ${reg.n_parcelas}</small></dd></div>
         <div><dt>Score mediano</dt><dd>${num(m.score, 1)}<small> / 50</small></dd></div>
@@ -82,7 +83,7 @@ export function vistaRegiao(reg, analise, { aoAbrirParcela }) {
     ${blocoDestinos(reg)}
     <div class="bloco">
       <h3>Parcelas com mapa de píxeis</h3>
-      <p class="texto">Com a grelha de 20 m semana a semana (contorno branco no mapa).</p>
+      <p class="texto">Com a grelha de 20 m semana a semana (contorno grosso no mapa).</p>
       <table class="lista-parcelas compacta">
         <thead><tr><th>Parcela</th><th class="dir">Score</th><th class="dir">SOS</th><th class="dir">EOS</th><th class="destino">Destino</th></tr></thead>
         <tbody>${detalhe.map((p) => `
@@ -213,7 +214,7 @@ export function vistaParcela(p, reg, analise, pix, estado, { aoVoltar, aoMudarIn
       </div>
       </div>
       ${pix ? '<p class="nota-mapa">Escolha a semana na barra por cima do mapa ou toque no gráfico.</p>'
-      : '<p class="nota-mapa">A grelha de píxeis semana a semana só existe nas parcelas com contorno branco.</p>'}
+      : '<p class="nota-mapa">A grelha de píxeis semana a semana só existe nas parcelas com contorno grosso.</p>'}
     </div>`;
 
   // ----- painel direito -----
