@@ -54,11 +54,7 @@ Quando a aplicação diz silagem, acerta em 93% dos casos. Quando diz grão, ace
 2. Calibrar a produção com rendimentos medidos no campo.
 3. Testar o Sentinel-1 nas semanas com nuvens.
 
-## Contacto
-
-Sou o Daniel Rodrigues. Os meus contactos estão na [página pessoal](https://drodrigues704-coder.github.io/). Se tiver dúvidas, críticas ao método ou dados de produção que possa partilhar, escreva-me. Também pode abrir uma questão no separador Issues deste repositório.
-
-Tenho ainda um [estudo de uma só parcela de milho](https://github.com/drodrigues704-coder/monitorizacao-culturas-showcase), no Minho.
+Há também um [estudo de uma só parcela de milho](https://github.com/drodrigues704-coder/monitorizacao-culturas-showcase), no Minho.
 
 ## Fontes e uso
 
